@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #050505;
+      --surface: rgba(15, 15, 25, 0.4);
+      --text: #f0fdf4;
+      --text-sec: #dcfce7;
+      --text-muted: #94a3b8;
+      --border: rgba(168, 85, 247, 0.2);
+      --hover: rgba(74, 222, 128, 0.1);
+      --accent: #a855f7;
+      --accent-green: #4ade80;
+      --accent-light: rgba(168, 85, 247, 0.15);
+      --card-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+      --toggle-off: #1e293b;
+      --logout-bg: rgba(239, 68, 68, 0.05);
+      --logout-color: #f87171;
+      --logout-hover: rgba(239, 68, 68, 0.1);
+    }
+
+    .dark {
+      --bg: #020202;
+      --surface: rgba(10, 10, 15, 0.6);
+      --text: #f8fafc;
+      --text-sec: #c084fc;
+      --text-muted: #64748b;
+      --border: rgba(74, 222, 128, 0.15);
+      --hover: rgba(168, 85, 247, 0.15);
+      --accent: #4ade80;
+      --accent-purple: #d8b4fe;
+      --accent-light: rgba(74, 222, 128, 0.1);
+      --card-shadow: 0 4px 40px rgba(0, 0, 0, 0.8);
+      --toggle-off: #0f172a;
+      --logout-bg: rgba(248, 113, 113, 0.05);
+      --logout-color: #fca5a5;
+      --logout-hover: rgba(248, 113, 113, 0.1);
+    }
+
+    html {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.35s, color 0.35s;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 20% 40%, rgba(168, 85, 247, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 60%, rgba(74, 222, 128, 0.15) 0%, transparent 40%);
+      animation: magicBg 20s linear infinite;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    @keyframes magicBg {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      width: 100%;
+      max-width: 860px;
+      padding: 48px 32px 60px;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-header {
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .page-header-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #a855f7, #4ade80);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
+      flex-shrink: 0;
+      animation: magicPulse 4s infinite;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    @keyframes magicPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+        transform: scale(1);
+      }
+
+      50% {
+        box-shadow: 0 0 45px rgba(74, 222, 128, 0.6);
+        transform: scale(1.05);
+      }
+    }
+
+    .page-header-icon svg {
+      width: 24px;
+      height: 24px;
+      color: #fff;
+    }
+
+    .page-header-text h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .page-header-text p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ===== SETTINGS GRID ===== */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .settings-grid .full-width {
+      grid-column: 1 / -1;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(25px);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      padding: 0;
+      box-shadow: var(--card-shadow);
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+      animation: floating 6s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .card:hover {
+      border-color: #4ade80;
+      box-shadow: 0 0 50px rgba(168, 85, 247, 0.2), 0 0 20px rgba(74, 222, 128, 0.1);
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      padding: 20px 22px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-icon.purple {
+      background: #e0f2fe;
+      color: #0ea5e9;
+    }
+
+    .card-icon.pink {
+      background: #f0f9ff;
+      color: #38bdf8;
+    }
+
+    .card-icon.blue {
+      background: #ecfeff;
+      color: #0891b2;
+    }
+
+    .card-icon.indigo {
+      background: #ecfdf5;
+      color: #10b981;
+    }
+
+    .card-icon.green {
+      background: #f0fdf4;
+      color: #22c55e;
+    }
+
+    .card-icon.amber {
+      background: #fffbeb;
+      color: #f59e0b;
+    }
+
+    .card-icon.slate {
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .card-icon.red {
+      background: #fef2f2;
+      color: #ef4444;
+    }
+
+    .dark .card-icon.purple {
+      background: rgba(14, 165, 233, 0.2);
+      color: #7dd3fc;
+    }
+
+    .dark .card-icon.pink {
+      background: rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+    }
+
+    .dark .card-icon.blue {
+      background: rgba(34, 211, 238, 0.2);
+      color: #67e8f9;
+    }
+
+    .dark .card-icon.indigo {
+      background: rgba(5, 150, 105, 0.2);
+      color: #6ee7b7;
+    }
+
+    .dark .card-icon.green {
+      background: rgba(22, 163, 74, 0.2);
+      color: #86efac;
+    }
+
+    .dark .card-icon.amber {
+      background: rgba(217, 119, 6, 0.2);
+      color: #fcd34d;
+    }
+
+    .dark .card-icon.slate {
+      background: rgba(71, 85, 105, 0.2);
+      color: #cbd5e1;
+    }
+
+    .dark .card-icon.red {
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .card-body {
+      padding: 18px 22px 22px;
+    }
+
+    /* ===== TOGGLE ROW ===== */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+    }
+
+    .toggle-row:not(:last-child) {
+      border-bottom: none;
+    }
+
+    .toggle-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .toggle-sublabel {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toggle {
+      width: 48px;
+      height: 26px;
+      border-radius: 13px;
+      background: var(--toggle-off);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+
+    .toggle.active {
+      background: var(--accent);
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .toggle.active::after {
+      transform: translateX(22px);
+    }
+
+    /* ===== THEME SWATCHES ===== */
+    .swatches {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+    }
+
+    .swatch.selected::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    /* ===== NAV ROW (link-style items) ===== */
+    .nav-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 0;
+      cursor: pointer;
+      gap: 12px;
+      transition: opacity 0.15s;
+    }
+
+    .nav-row:hover {
+      opacity: 0.7;
+    }
+
+    .nav-row:not(:last-child) {
+      border-bottom: none;
+    }
+
+    .nav-row-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-row-icon svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .nav-row-label {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .nav-row-value {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-right: 4px;
+    }
+
+    .nav-row-arrow {
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .nav-row:hover .nav-row-arrow {
+      transform: translateX(2px);
+    }
+
+    .nav-row-arrow svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ===== LOGOUT ===== */
+    .logout-card {
+      background: var(--logout-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      gap: 14px;
+    }
+
+    .logout-card:hover {
+      background: var(--logout-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.12);
+    }
+
+    .logout-card svg {
+      width: 20px;
+      height: 20px;
+      color: var(--logout-color);
+      flex-shrink: 0;
+    }
+
+    .logout-card span {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--logout-color);
+    }
+
+    .logout-card .arrow-right {
+      margin-left: auto;
+    }
+
+    .footer-text {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 28px;
+      font-weight: 500;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card,
+    .logout-card,
+    .footer-text {
+      animation: fadeIn 0.45s ease-out backwards;
+    }
+
+    .settings-grid> :nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    .settings-grid> :nth-child(2) {
+      animation-delay: 0.05s;
+    }
+
+    .settings-grid> :nth-child(3) {
+      animation-delay: 0.1s;
+    }
+
+    .settings-grid> :nth-child(4) {
+      animation-delay: 0.15s;
+    }
+
+    .settings-grid> :nth-child(5) {
+      animation-delay: 0.2s;
+    }
+
+    /* ===== TOAST NOTIFICATIONS ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 680px) {
+      .main {
+        padding: 28px 16px 48px;
+      }
+
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-header-text h1 {
+        font-size: 24px;
+      }
+
+      .page-header-icon {
+        width: 42px;
+        height: 42px;
+      }
+
+      .page-header-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .toast {
+        bottom: 16px;
+        font-size: 13px;
+        padding: 12px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body id="body">
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <div class="page-header">
+      <div class="page-header-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </div>
+      <div class="page-header-text">
+        <h1>Settings</h1>
+        <p>Manage your app preferences and account</p>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+
+      <!-- Single Settings Card -->
+      <div class="card full-width">
+        <div class="card-body">
+          <div class="toggle-row">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="nav-row-icon card-icon purple" style="width:34px;height:34px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </div>
+              <div>
+                <div class="toggle-label">Sound Effects</div>
+                <div class="toggle-sublabel">In-app sounds & haptics</div>
+              </div>
+            </div>
+            <div class="toggle active" onclick="toggleSetting(this, 'Sound Effects')"></div>
+          </div>
+          <div class="toggle-row">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="nav-row-icon card-icon indigo" style="width:34px;height:34px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </div>
+              <div>
+                <div class="toggle-label">Notifications</div>
+                <div class="toggle-sublabel">Push & in-app alerts</div>
+              </div>
+            </div>
+            <div class="toggle active" onclick="toggleSetting(this, 'Notifications')"></div>
+          </div>
+          <div class="toggle-row">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="nav-row-icon card-icon pink" style="width:34px;height:34px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              </div>
+              <div>
+                <div class="toggle-label">Dark Mode</div>
+                <div class="toggle-sublabel">Reduce eye strain at night</div>
+              </div>
+            </div>
+            <div class="toggle" id="darkToggle" onclick="toggleDark(this)"></div>
+          </div>
+          <div class="nav-row" onclick="navigateTo('Privacy Settings')">
+            <div class="nav-row-icon card-icon amber" style="width:34px;height:34px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <span class="nav-row-label">Privacy</span>
+            <span class="nav-row-value">Managed</span>
+            <span class="nav-row-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </span>
+          </div>
+          <div class="nav-row" onclick="navigateTo('Help & Support')">
+            <div class="nav-row-icon card-icon slate" style="width:34px;height:34px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <span class="nav-row-label">Help & Support</span>
+            <span class="nav-row-value">FAQs</span>
+            <span class="nav-row-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Out -->
+      <div class="full-width">
+        <div class="logout-card" onclick="handleLogout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Log Out</span>
+          <svg class="arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round"
+            style="width:16px;height:16px;color:var(--logout-color);margin-left:auto">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </div>
+        <div class="footer-text">AppName v2.4.1 &middot; Made with care</div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // Toggle functionality with feedback
+    function toggleSetting(el, settingName) {
+      el.classList.toggle('active');
+      const isActive = el.classList.contains('active');
+      console.log(`${settingName}: ${isActive ? 'ON' : 'OFF'}`);
+
+      // Visual feedback
+      el.style.transform = 'scale(0.95)';
+      setTimeout(() => el.style.transform = 'scale(1)', 150);
+
+      // Show toast notification
+      showToast(`${settingName} ${isActive ? 'enabled' : 'disabled'}`);
+    }
+
+    // Dark mode toggle
+    function toggleDark(el) {
+      el.classList.toggle('active');
+      document.getElementById('body').classList.toggle('dark');
+      const isDark = document.getElementById('body').classList.contains('dark');
+      console.log(`Dark Mode: ${isDark ? 'ON' : 'OFF'}`);
+      showToast(`Dark mode ${isDark ? 'enabled' : 'disabled'}`);
+    }
+
+    // Navigation row click handler
+    function navigateTo(page) {
+      console.log(`Navigating to: ${page}`);
+      showToast(`Opening ${page}...`);
+
+      // Add visual feedback
+      const el = event.currentTarget;
+      el.style.opacity = '0.5';
+      el.style.transform = 'scale(0.98)';
+
+      setTimeout(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'scale(1)';
+
+        // Actual navigation for Privacy
+        if (page === 'Privacy Settings') {
+          window.location.href = 'privacy.html';
+        }
+      }, 200);
+    }
+
+    // Logout handler
+    function handleLogout() {
+      console.log('Logout initiated');
+      showToast('Logging out...');
+
+      // Simulate logout process
+      setTimeout(() => {
+        alert('You have been logged out successfully!');
+      }, 800);
+    }
+
+    // Toast notification system
+    function showToast(message) {
+      // Remove existing toast if any
+      const existingToast = document.querySelector('.toast');
+      if (existingToast) {
+        existingToast.remove();
+      }
+
+      // Create toast element
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      // Trigger animation
+      setTimeout(() => toast.classList.add('show'), 10);
+
+      // Remove after 2 seconds
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 2000);
+    }
+
+    // Theme swatch selector
+    function selectSwatch(el) {
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      const color = el.style.background;
+      console.log(`Theme selected: ${color}`);
+      showToast('Theme updated');
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function () {
+      console.log('Settings page loaded');
+
+      // Add keyboard accessibility
+      document.querySelectorAll('.toggle, .nav-row, .logout-card').forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            el.click();
+          }
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>
