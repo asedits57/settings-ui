@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Help & Support</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #050508;
+      --glass: rgba(255, 255, 255, .04);
+      --glass-hover: rgba(255, 255, 255, .07);
+      --glass-active: rgba(255, 255, 255, .10);
+      --border: rgba(255, 255, 255, .08);
+      --border-focus: rgba(168, 85, 247, .4);
+      --purple: #a855f7;
+      --purple-dim: rgba(168, 85, 247, .15);
+      --purple-glow: rgba(168, 85, 247, .25);
+      --violet: #7c3aed;
+      --text: #e2e0ea;
+      --text-dim: rgba(226, 224, 234, .5);
+      --text-muted: rgba(226, 224, 234, .35);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --transition: .3s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    html {
+      font-size: 16px
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === SETTINGS SHELL === */
+    .settings-shell {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      padding: 0 4px;
+    }
+
+    .settings-header svg {
+      opacity: .5
+    }
+
+    .settings-header h1 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: .02em;
+      opacity: .6;
+    }
+
+    .breadcrumb {
+      font-size: .8rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .breadcrumb span.active {
+      color: var(--purple);
+      opacity: .8
+    }
+
+    /* === GLASS CONTAINER === */
+    .glass-section {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(40px) saturate(1.2);
+      -webkit-backdrop-filter: blur(40px) saturate(1.2);
+      padding: 28px 24px;
+      transition: border-color var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-section::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(168, 85, 247, .08), transparent 50%, rgba(124, 58, 237, .05));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-section>* {
+      position: relative;
+      z-index: 1
+    }
+
+    .glass-section:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 30px -10px rgba(168, 85, 247, .12);
+    }
+
+    .section-title {
+      font-size: .95rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--purple);
+      box-shadow: 0 0 8px var(--purple-glow);
+    }
+
+    .section-subtitle {
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    /* === SEARCH FIELD === */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .search-field {
+      width: 100%;
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px 14px 44px;
+      color: var(--text);
+      font-size: .88rem;
+      outline: none;
+      transition: all var(--transition);
+      backdrop-filter: blur(20px);
+    }
+
+    .search-field::placeholder {
+      color: var(--text-muted);
+      transition: opacity var(--transition)
+    }
+
+    .search-field:focus {
+      border-color: var(--border-focus);
+      background: rgba(255, 255, 255, .05);
+      box-shadow: 0 0 20px -8px rgba(168, 85, 247, .2);
+    }
+
+    .search-field:focus::placeholder {
+      opacity: .3
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: .3;
+      transition: opacity var(--transition);
+      pointer-events: none;
+    }
+
+    .search-field:focus~.search-icon {
+      opacity: .6;
+      color: var(--purple)
+    }
+
+    /* === AI SUGGESTION === */
+    .ai-suggestion {
+      display: none;
+      background: linear-gradient(135deg, rgba(168, 85, 247, .06), rgba(124, 58, 237, .03));
+      border: 1px solid rgba(168, 85, 247, .12);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: .82rem;
+      line-height: 1.6;
+      color: var(--text);
+      animation: fadeSlideIn .35s ease;
+    }
+
+    .ai-suggestion.visible {
+      display: block
+    }
+
+    .ai-suggestion .label {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--purple);
+      opacity: .7;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    /* === HELP CARDS === */
+    .cards-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .help-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: all var(--transition);
+      user-select: none;
+    }
+
+    .help-card:hover {
+      background: var(--glass-hover);
+      border-color: rgba(168, 85, 247, .15);
+      transform: translateY(-1px);
+    }
+
+    .help-card.expanded {
+      background: var(--glass-active);
+      border-color: rgba(168, 85, 247, .2);
+    }
+
+    .help-card .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .help-card .card-title {
+      font-size: .85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .help-card .card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--purple-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .75rem;
+      flex-shrink: 0;
+    }
+
+    .help-card .chevron {
+      transition: transform var(--transition);
+      opacity: .3;
+      flex-shrink: 0;
+    }
+
+    .help-card.expanded .chevron {
+      transform: rotate(180deg);
+      opacity: .6
+    }
+
+    /* Card body - Level 2 */
+    .card-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, padding .3s ease;
+      opacity: 0;
+    }
+
+    .help-card.expanded .card-body {
+      max-height: 600px;
+      opacity: 1;
+      padding-top: 14px;
+    }
+
+    .card-body p {
+      font-size: .8rem;
+      line-height: 1.7;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    .card-body .mini-diagram {
+      background: rgba(168, 85, 247, .05);
+      border: 1px solid rgba(168, 85, 247, .1);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-diagram .bar-group {
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      height: 36px
+    }
+
+    .mini-diagram .bar {
+      width: 8px;
+      border-radius: 4px;
+      background: linear-gradient(to top, var(--violet), var(--purple));
+      transition: height .5s ease;
+    }
+
+    .mini-diagram .diagram-label {
+      font-size: .72rem;
+      color: var(--text-muted);
+      line-height: 1.5
+    }
+
+    /* Level 3 - Advanced toggle */
+    .advanced-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .72rem;
+      color: var(--purple);
+      opacity: .6;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity var(--transition);
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .advanced-toggle:hover {
+      opacity: 1
+    }
+
+    .advanced-content {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height .4s ease, opacity .3s ease;
+    }
+
+    .advanced-content.visible {
+      max-height: 300px;
+      opacity: 1;
+      margin-top: 10px;
+    }
+
+    .advanced-content p {
+      font-size: .75rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      background: rgba(168, 85, 247, .03);
+      border-left: 2px solid rgba(168, 85, 247, .2);
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* === ISSUE RESOLUTION === */
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      color: var(--text);
+      font-size: .8rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .action-btn:hover {
+      background: var(--glass-hover);
+      border-color: rgba(168, 85, 247, .15);
+    }
+
+    .action-btn .action-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--purple-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .action-btn span {
+      line-height: 1.3
+    }
+
+    /* === MICRO FLOW === */
+    .micro-flow-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 5, 8, .85);
+      backdrop-filter: blur(20px);
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn .25s ease;
+    }
+
+    .micro-flow-overlay.active {
+      display: flex
+    }
+
+    .micro-flow {
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--border-focus);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      animation: scaleIn .3s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .micro-flow h3 {
+      font-size: .95rem;
+      font-weight: 500;
+      margin-bottom: 8px
+    }
+
+    .micro-flow p {
+      font-size: .8rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 20px
+    }
+
+    .micro-flow .progress-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, .06);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .micro-flow .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--violet), var(--purple));
+      border-radius: 4px;
+      transition: width 1.5s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .micro-flow .done-msg {
+      display: none;
+      font-size: .82rem;
+      color: var(--purple);
+      margin-bottom: 16px;
+    }
+
+    .micro-flow .close-btn {
+      background: var(--glass-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 28px;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .micro-flow .close-btn:hover {
+      border-color: var(--border-focus)
+    }
+
+    /* === CONTACT SUPPORT === */
+    .contact-section {
+      margin-top: 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .contact-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .contact-toggle span {
+      font-size: .82rem;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .contact-toggle .chevron-sm {
+      transition: transform var(--transition);
+      opacity: .3;
+    }
+
+    .contact-section.open .chevron-sm {
+      transform: rotate(180deg);
+      opacity: .5
+    }
+
+    .contact-body {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height .35s ease, opacity .3s ease;
+    }
+
+    .contact-section.open .contact-body {
+      max-height: 200px;
+      opacity: 1;
+      padding-top: 14px;
+    }
+
+    .contact-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .contact-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: .8rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .contact-opt:hover {
+      background: var(--glass-hover);
+      color: var(--text);
+      border-color: rgba(168, 85, 247, .12);
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(.96)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    /* === RESPONSIVE === */
+    @media(max-width:520px) {
+      .glass-section {
+        padding: 20px 16px
+      }
+
+      .actions-row {
+        grid-template-columns: 1fr
+      }
+
+      .section-title {
+        font-size: .88rem
+      }
+    }
+
+    /* === HIDDEN UTIL === */
+    .hidden {
+      display: none !important
+    }
+
+    /* Filter highlight */
+    .card-match {
+      order: -1
+    }
+
+    .card-nomatch {
+      opacity: .25;
+      pointer-events: none;
+      transform: scale(.98);
+      transition: all .25s ease
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="settings-shell">
+    <div class="breadcrumb">
+      <a href="index.html" style="color:inherit;text-decoration:none;cursor:pointer">Settings</a> <svg width="12"
+        height="12" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 2l4 4-4 4" />
+      </svg>
+      <span class="active">Help & Support</span>
+    </div>
+
+    <div class="settings-header">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="10" cy="10" r="9" />
+        <path d="M7.5 7.5a2.5 2.5 0 0 1 4.87.83c0 1.67-2.5 2.08-2.5 2.08" />
+        <circle cx="10" cy="14.5" r=".5" fill="currentColor" />
+      </svg>
+      <h1>Help & Support</h1>
+    </div>
+
+    <div class="glass-section">
+      <div class="section-title"><span class="dot"></span> How can we help?</div>
+      <div class="section-subtitle">Search topics or browse common questions about your training experience.</div>
+
+      <!-- SEARCH -->
+      <div class="search-wrap">
+        <input class="search-field" type="text" id="searchField"
+          placeholder="Ask about scores, visuals, speaking feedback, or issues" autocomplete="off">
+        <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <circle cx="8" cy="8" r="6" />
+          <path d="M13 13l4 4" />
+        </svg>
+      </div>
+
+      <!-- AI SUGGESTION -->
+      <div class="ai-suggestion" id="aiSuggestion">
+        <div class="label">Based on your recent practice</div>
+        <div id="aiSuggestionText"></div>
+      </div>
+
+      <!-- HELP CARDS -->
+      <div class="cards-grid" id="cardsGrid">
+
+        <!-- Card 1 -->
+        <div class="help-card" data-keywords="pronunciation scores accuracy speaking voice rating">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <path d="M1 10l4-6 3 4 5-7" />
+                </svg></div>
+              Understanding pronunciation scores
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>Your pronunciation score reflects how closely your spoken sounds match native patterns. Scores update in
+              real-time as you speak.</p>
+            <div class="mini-diagram">
+              <div class="bar-group">
+                <div class="bar" style="height:14px;opacity:.4"></div>
+                <div class="bar" style="height:24px;opacity:.6"></div>
+                <div class="bar" style="height:36px;opacity:.9"></div>
+                <div class="bar" style="height:30px;opacity:.75"></div>
+              </div>
+              <div class="diagram-label">Score improves as repeated attempts refine your articulation rhythm.</div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>The scoring engine uses phoneme-level comparison across spectral features. Fricatives and plosives are
+                weighted differently based on the target language's phonological inventory. Repeated low scores on
+                specific phonemes trigger adaptive drills.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="help-card" data-keywords="colors change visual feedback hue speaking glow">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <circle cx="7" cy="7" r="5" />
+                  <circle cx="7" cy="7" r="2" />
+                </svg></div>
+              Why colors change while speaking
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>Visual color shifts represent real-time confidence levels. Purple tones indicate strong matches; cooler
+              tones suggest areas for improvement.</p>
+            <div class="mini-diagram">
+              <div style="display:flex;gap:6px">
+                <div
+                  style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#a855f7)">
+                </div>
+                <div
+                  style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#818cf8)">
+                </div>
+                <div
+                  style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#60a5fa)">
+                </div>
+              </div>
+              <div class="diagram-label">High confidence → Mid → Low. Colors transition smoothly to avoid distraction.
+              </div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>Color mapping uses a perceptual uniformity model (CIE LAB space) to ensure shifts are perceivable but
+                non-jarring. Hue rotation is clamped to a 60° arc to maintain the app's visual coherence. Opacity
+                modulation follows a sigmoid curve tied to confidence intervals.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="help-card" data-keywords="audio microphone not detected recording input sound">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <path d="M7 1v8M4 5v2a3 3 0 0 0 6 0V5M7 12v2M4 14h6" />
+                </svg></div>
+              Audio not detected clearly
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>If the app struggles to detect your voice, it may be related to microphone permissions, ambient noise, or
+              input levels. Try speaking closer to the device in a quieter space.</p>
+            <div class="mini-diagram">
+              <div style="display:flex;flex-direction:column;gap:4px;flex:1">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#22c55e"></div><span
+                    class="diagram-label">Strong signal</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#eab308"></div><span
+                    class="diagram-label">Weak signal — move closer</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#ef4444"></div><span
+                    class="diagram-label">No input detected</span>
+                </div>
+              </div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>Audio capture uses the Web Audio API with a noise gate threshold of -45dB. The VAD (Voice Activity
+                Detection) module applies a 200ms debounce window. If your environment consistently exceeds 55dB ambient
+                noise, the adaptive threshold may clip speech onset frames.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="help-card" data-keywords="session progress lost save data sync">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <path d="M2 7h10M2 3h10M2 11h6" />
+                </svg></div>
+              Session progress not saving
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>Progress saves automatically at the end of each exercise. If you exit mid-session, partial data may not
+              be preserved. Complete the current exercise to ensure your progress is recorded.</p>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>Session state is persisted via IndexedDB with a checkpoint interval of 30s. Network-dependent sync uses
+                an exponential backoff retry strategy. If the service worker is in a stale state, clearing application
+                cache and reloading will re-establish the sync pipeline.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="help-card" data-keywords="ai feedback wrong inaccurate correction suggestion">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <path d="M7 1l1.5 4H13l-3.5 2.5L11 12 7 9.5 3 12l1.5-4.5L1 5h4.5z" />
+                </svg></div>
+              AI feedback seems inaccurate
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>AI feedback improves over multiple sessions. Early sessions may show less precise corrections as the
+              model calibrates to your speech patterns and accent profile.</p>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>The feedback model uses a speaker-adaptive layer that updates its prior distribution after ~5 sessions.
+                L1 transfer patterns are detected via contrastive phonological analysis. If corrections feel wrong, they
+                may reflect target-language norms rather than errors — check the "Why this correction?" tooltip during
+                sessions.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TASK PAGE SECTION DIVIDER -->
+        <div style="margin:20px 0 14px;display:flex;align-items:center;gap:10px">
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+          <span
+            style="font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--purple);opacity:.5;font-weight:600">Task
+            & Exercise Issues</span>
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+        </div>
+
+        <!-- Card 6 - Tasks not loading -->
+        <div class="help-card" data-keywords="task tasks not loading blank empty page exercise lesson stuck spinner">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <rect x="2" y="2" width="10" height="10" rx="2" />
+                  <path d="M5 6h4M5 8h2" />
+                </svg></div>
+              Tasks not loading or appearing blank
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>If tasks appear blank or get stuck loading, it's usually a temporary sync issue. Pull to refresh or
+              switch tabs and return. Ensure you have a stable connection.</p>
+            <div class="mini-diagram">
+              <div style="display:flex;flex-direction:column;gap:4px;flex:1">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#22c55e"></div><span
+                    class="diagram-label">Content loaded — ready to start</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#eab308"></div><span
+                    class="diagram-label">Loading — waiting for data</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#ef4444"></div><span
+                    class="diagram-label">Failed — try refreshing</span>
+                </div>
+              </div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>Task content is fetched via lazy-loaded chunks with a 10s timeout. If the CDN edge node is cold or your
+                connection drops during hydration, the component tree mounts empty. The retry mechanism uses a 3-attempt
+                exponential backoff (1s, 3s, 9s). If the issue persists, clear the service worker cache under
+                Application → Storage.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 7 - Task difficulty -->
+        <div class="help-card" data-keywords="task difficulty too hard easy level adjustment adaptive challenge">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <path d="M2 12l3-4 3 2 4-7" />
+                  <circle cx="12" cy="3" r="1.5" />
+                </svg></div>
+              Task difficulty feels wrong
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>The app adjusts task difficulty based on your recent performance. If tasks feel too easy or too hard, the
+              system may still be calibrating — it typically stabilizes after 3–5 completed exercises.</p>
+            <div class="mini-diagram">
+              <div class="bar-group">
+                <div class="bar" style="height:10px;opacity:.3"></div>
+                <div class="bar" style="height:18px;opacity:.45"></div>
+                <div class="bar" style="height:26px;opacity:.65"></div>
+                <div class="bar" style="height:34px;opacity:.85"></div>
+                <div class="bar" style="height:36px;opacity:1"></div>
+              </div>
+              <div class="diagram-label">Difficulty scales with your accuracy trend. Sudden jumps are smoothed over
+                multiple sessions.</div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>Difficulty is governed by an Elo-like rating system where each task has an estimated difficulty score.
+                Your learner rating updates via Bayesian inference after each response. The system targets a ~70%
+                success rate (zone of proximal development). Manual override is available in Settings → Learning
+                Preferences.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 8 - Task completion not registering -->
+        <div class="help-card"
+          data-keywords="task complete completion not registering finished done mark stuck incomplete">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <path d="M3 7l3 3 5-5" />
+                  <rect x="1" y="1" width="12" height="12" rx="3" />
+                </svg></div>
+              Task completion not registering
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>Completed tasks should show a checkmark and update your streak. If they remain unmarked, ensure the final
+              step (submit or speak) was fully processed. A brief loading indicator should appear before confirmation.
+            </p>
+            <div class="mini-diagram">
+              <div style="display:flex;gap:8px;align-items:center">
+                <div
+                  style="width:36px;height:36px;border-radius:10px;background:var(--purple-dim);display:flex;align-items:center;justify-content:center">
+                  <svg width="16" height="16" fill="none" stroke="var(--purple)" stroke-width="2.5"
+                    stroke-linecap="round">
+                    <path d="M3 8l4 4 6-7" />
+                  </svg>
+                </div>
+                <div class="diagram-label">A completed task shows a purple check and contributes to your daily streak
+                  counter.</div>
+              </div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>Completion events are dispatched as idempotent POST requests with a client-generated UUID. The server
+                deduplicates via a 24h sliding window. If the request fails silently (e.g., network flap), the local
+                optimistic update rolls back after a 5s grace period. Forcing a sync can be triggered via the "Sync task
+                data" action below.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 9 - Timer / time limit issues -->
+        <div class="help-card" data-keywords="timer time limit countdown too fast slow timed task clock pressure">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <circle cx="7" cy="7" r="6" />
+                  <path d="M7 4v3.5l2.5 1.5" />
+                </svg></div>
+              Timer or time limits feel unfair
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>Timed tasks are designed to build fluency under gentle pressure. If the timer feels too tight, it may
+              adapt after a few sessions. You can also toggle "Relaxed timing" in Learning Preferences.</p>
+            <div class="mini-diagram">
+              <div style="display:flex;gap:6px;align-items:center;flex:1">
+                <div
+                  style="flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--purple),rgba(168,85,247,.2));position:relative">
+                  <div
+                    style="position:absolute;right:0;top:-8px;width:12px;height:12px;border-radius:50%;background:var(--purple);box-shadow:0 0 8px var(--purple-glow)">
+                  </div>
+                </div>
+                <div class="diagram-label" style="min-width:100px">Timer adapts to your pace over sessions.</div>
+              </div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>Time allocations use a per-task-type baseline multiplied by a learner-speed coefficient (derived from
+                your median response latency over the last 20 tasks). The "Relaxed timing" mode adds a 1.5x multiplier.
+                Timed-out tasks are not penalized in your rating — they simply don't contribute a positive update.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 10 - Task recommendations wrong -->
+        <div class="help-card"
+          data-keywords="task recommendation suggested wrong irrelevant topic selection next repetitive boring">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <path d="M7 1v4l3-2M7 5L4 3" />
+                  <circle cx="7" cy="9" r="4" />
+                </svg></div>
+              Task recommendations seem off
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>The recommendation engine picks tasks based on your weak areas, preferred topics, and spaced repetition
+              schedule. If suggestions feel repetitive or irrelevant, it may be reinforcing a skill gap you haven't
+              noticed yet.</p>
+            <div class="mini-diagram">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <div
+                  style="padding:4px 10px;border-radius:6px;background:rgba(168,85,247,.12);font-size:.7rem;color:var(--purple)">
+                  Weak area</div>
+                <div
+                  style="padding:4px 10px;border-radius:6px;background:rgba(168,85,247,.08);font-size:.7rem;color:var(--text-muted)">
+                  Preferred topic</div>
+                <div
+                  style="padding:4px 10px;border-radius:6px;background:rgba(168,85,247,.05);font-size:.7rem;color:var(--text-muted)">
+                  Spaced review</div>
+              </div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>The recommendation system blends three signals: a knowledge-tracing model (BKT) for skill gaps, a
+                collaborative filter for content preference, and an SM-2-derived spaced repetition scheduler. The mix
+                weights are 50/20/30 by default. You can bias toward "discovery" or "review" modes in Settings →
+                Learning Preferences → Task Priority.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 11 - Task instructions unclear -->
+        <div class="help-card"
+          data-keywords="task instructions unclear confusing what to do exercise prompt directions">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+                  stroke-linecap="round">
+                  <circle cx="7" cy="7" r="6" />
+                  <path d="M7 4v3" />
+                  <circle cx="7" cy="10" r=".5" fill="var(--purple)" />
+                </svg></div>
+              Task instructions are unclear
+            </div>
+            <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <p>Each task has a brief prompt explaining the goal. If it's unclear, tap the prompt area to see an expanded
+              explanation. Some exercises use icons — a microphone means speak, headphones mean listen, a pencil means
+              type.</p>
+            <div class="mini-diagram">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><svg width="16" height="16"
+                    fill="none" stroke="var(--purple)" stroke-width="1.5">
+                    <path d="M8 1v8M5 5v2a3 3 0 0 0 6 0V5" />
+                  </svg><span class="diagram-label">Speak</span></div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><svg width="16" height="16"
+                    fill="none" stroke="var(--purple)" stroke-width="1.5">
+                    <path d="M1 7a7 7 0 0 1 14 0" />
+                    <circle cx="4" cy="10" r="3" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg><span class="diagram-label">Listen</span></div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><svg width="16" height="16"
+                    fill="none" stroke="var(--purple)" stroke-width="1.5">
+                    <path d="M2 13l3-1 8-8-2-2-8 8z" />
+                  </svg><span class="diagram-label">Type</span></div>
+              </div>
+            </div>
+            <button class="advanced-toggle" onclick="toggleAdvanced(this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="6" r="5" />
+                <path d="M6 4v4M4 6h4" />
+              </svg>
+              Show advanced explanation
+            </button>
+            <div class="advanced-content">
+              <p>Task prompts are generated from templates bound to the exercise type (production, perception, recall).
+                Some prompts are intentionally minimal to encourage target-language thinking. If a task type feels
+                consistently unclear, use "Report task issue" below — this flags the template for review and contributes
+                to prompt clarity improvements.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ISSUE RESOLUTION ACTIONS -->
+      <div
+        style="margin-top:24px;margin-bottom:6px;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600">
+        Audio & Visual</div>
+      <div class="actions-row">
+        <button class="action-btn" onclick="openMicroFlow('mic')">
+          <div class="action-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M7 1v8M4 5v2a3 3 0 0 0 6 0V5" />
+            </svg></div>
+          <span>Improve mic clarity</span>
+        </button>
+        <button class="action-btn" onclick="openMicroFlow('calibrate')">
+          <div class="action-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+              stroke-linecap="round">
+              <circle cx="7" cy="7" r="5" />
+              <path d="M7 4v3h3" />
+            </svg></div>
+          <span>Calibrate speaking input</span>
+        </button>
+        <button class="action-btn" onclick="openMicroFlow('reset')">
+          <div class="action-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M1 7a6 6 0 0 1 11-3M13 7a6 6 0 0 1-11 3" />
+            </svg></div>
+          <span>Reset visual cues</span>
+        </button>
+      </div>
+
+      <div
+        style="margin-top:16px;margin-bottom:6px;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600">
+        Task & Exercise</div>
+      <div class="actions-row">
+        <button class="action-btn" onclick="openMicroFlow('sync')">
+          <div class="action-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M1 7a6 6 0 0 1 11-3M13 7a6 6 0 0 1-11 3" />
+              <path d="M12 1v3h-3M2 13v-3h3" />
+            </svg></div>
+          <span>Sync task data</span>
+        </button>
+        <button class="action-btn" onclick="openMicroFlow('difficulty')">
+          <div class="action-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M2 12l3-4 3 2 4-7" />
+            </svg></div>
+          <span>Recalibrate difficulty</span>
+        </button>
+        <button class="action-btn" onclick="openMicroFlow('report')">
+          <div class="action-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M7 1v7M7 11v1" />
+            </svg></div>
+          <span>Report task issue</span>
+        </button>
+        <button class="action-btn" onclick="openMicroFlow('clearTasks')">
+          <div class="action-icon"><svg width="14" height="14" fill="none" stroke="var(--purple)" stroke-width="2"
+              stroke-linecap="round">
+              <rect x="2" y="2" width="10" height="10" rx="2" />
+              <path d="M5 5l4 4M9 5l-4 4" />
+            </svg></div>
+          <span>Clear stuck tasks</span>
+        </button>
+      </div>
+
+      <!-- CONTACT SUPPORT -->
+      <div class="contact-section" id="contactSection">
+        <div class="contact-toggle" onclick="document.getElementById('contactSection').classList.toggle('open')">
+          <span>Contact Support</span>
+          <svg class="chevron-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 5l4 4 4-4" />
+          </svg>
+        </div>
+        <div class="contact-body">
+          <div class="contact-options">
+            <div class="contact-opt" onclick="alert('Email support: support@linguai.app')">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <rect x="1" y="3" width="14" height="10" rx="2" />
+                <path d="M1 5l7 4 7-4" />
+              </svg>
+              Email us
+            </div>
+            <div class="contact-opt" onclick="alert('Live chat opening soon…')">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M2 3h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H5l-3 3V4a1 1 0 0 1 1-1z" />
+              </svg>
+              Live chat
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MICRO FLOW OVERLAY -->
+  <div class="micro-flow-overlay" id="microFlowOverlay" onclick="if(event.target===this)closeMicroFlow()">
+    <div class="micro-flow">
+      <h3 id="mfTitle"></h3>
+      <p id="mfDesc"></p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="mfProgress"></div>
+      </div>
+      <div class="done-msg" id="mfDone">Done — settings updated.</div>
+      <button class="close-btn" onclick="closeMicroFlow()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // === CARD EXPAND / COLLAPSE ===
+    document.querySelectorAll('.help-card').forEach(card => {
+      card.querySelector('.card-header').addEventListener('click', () => {
+        const wasExpanded = card.classList.contains('expanded');
+        // Collapse others
+        document.querySelectorAll('.help-card.expanded').forEach(c => c.classList.remove('expanded'));
+        if (!wasExpanded) card.classList.add('expanded');
+      });
+    });
+
+    // === ADVANCED TOGGLE ===
+    function toggleAdvanced(btn) {
+      event.stopPropagation();
+      const content = btn.nextElementSibling;
+      const isVisible = content.classList.contains('visible');
+      content.classList.toggle('visible');
+      btn.innerHTML = isVisible
+        ? '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="5"/><path d="M6 4v4M4 6h4"/></svg> Show advanced explanation'
+        : '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="5"/><path d="M4 6h4"/></svg> Hide advanced explanation';
+    }
+
+    // === SEARCH / FILTER ===
+    const searchField = document.getElementById('searchField');
+    const cards = document.querySelectorAll('.help-card');
+    const aiSuggestion = document.getElementById('aiSuggestion');
+    const aiSuggestionText = document.getElementById('aiSuggestionText');
+
+    const contextResponses = {
+      'pronunciation': 'Your last session scored 72% on vowel accuracy. Try focusing on open vowel sounds in your next practice.',
+      'color': 'The color feedback in your recent session shifted to blue tones 3 times — this typically means the model detected hesitation patterns.',
+      'audio': 'Your microphone input level was low during your last 2 sessions. Moving closer to the mic or reducing background noise may help.',
+      'score': 'Your overall score trend is improving — up 8% over your last 5 sessions. Consistent daily practice drives the biggest gains.',
+      'feedback': 'AI corrections become more personalized after ~5 sessions. You\'re currently on session 3 — accuracy will improve as the model adapts.',
+      'progress': 'Your session data syncs automatically. If progress seems missing, ensure you complete exercises fully before navigating away.',
+      'mic': 'Try the "Improve mic clarity" action below to run a quick diagnostic on your audio input.',
+      'task': 'You completed 12 tasks this week. 2 were flagged as incomplete — try "Sync task data" below to refresh your progress.',
+      'loading': 'Task loading issues are often resolved by a quick refresh. If it persists, use "Clear stuck tasks" to flush the local cache.',
+      'difficulty': 'Your difficulty level was last adjusted 3 sessions ago. If tasks still feel off, try "Recalibrate difficulty" to trigger a fresh assessment.',
+      'timer': 'Your average response time is 4.2s — within the normal range. You can enable "Relaxed timing" in Learning Preferences for extra buffer.',
+      'exercise': 'Your most recent exercises focused on listening comprehension. The system will rotate to speaking tasks in your next session.',
+      'stuck': 'If a task appears frozen, use "Clear stuck tasks" below. This resets the local queue without losing your completed progress.',
+      'recommendation': 'Task suggestions are based on your weak areas (40% weight) and spaced repetition schedule (30%). You can adjust priorities in Learning Preferences.',
+      'instruction': 'Tap any task prompt to see an expanded explanation. If prompts remain unclear, use "Report task issue" to flag it for review.',
+      'complete': 'If a task isn\'t marked complete, the final submission may not have processed. Use "Sync task data" to force a re-check.',
+    };
+
+    let filterTimeout;
+    searchField.addEventListener('input', () => {
+      clearTimeout(filterTimeout);
+      filterTimeout = setTimeout(() => {
+        const q = searchField.value.toLowerCase().trim();
+        if (!q) {
+          cards.forEach(c => { c.classList.remove('card-match', 'card-nomatch'); });
+          aiSuggestion.classList.remove('visible');
+          return;
+        }
+        cards.forEach(card => {
+          const keywords = card.dataset.keywords + ' ' + card.querySelector('.card-title').textContent.toLowerCase();
+          const match = q.split(/\s+/).some(w => keywords.includes(w));
+          card.classList.toggle('card-match', match);
+          card.classList.toggle('card-nomatch', !match);
+        });
+        // Context-aware suggestion
+        const matchedKey = Object.keys(contextResponses).find(k => q.includes(k));
+        if (matchedKey) {
+          aiSuggestionText.textContent = contextResponses[matchedKey];
+          aiSuggestion.classList.add('visible');
+        } else {
+          aiSuggestion.classList.remove('visible');
+        }
+      }, 200);
+    });
+
+    // === MICRO FLOW ===
+    const flows = {
+      mic: { title: 'Improve Microphone Clarity', desc: 'Testing input levels and adjusting noise gate threshold…' },
+      calibrate: { title: 'Calibrate Speaking Input', desc: 'Analyzing your voice profile and updating detection sensitivity…' },
+      reset: { title: 'Reset Visual Feedback Cues', desc: 'Restoring default color mappings and animation parameters…' },
+      sync: { title: 'Sync Task Data', desc: 'Re-syncing your task completions, streaks, and progress with the server…' },
+      difficulty: { title: 'Recalibrate Difficulty', desc: 'Resetting your learner rating to re-evaluate your current level. Next 3 tasks will be diagnostic…' },
+      report: { title: 'Report Task Issue', desc: 'Flagging the last task for content review. Our team will investigate prompt clarity and scoring accuracy…' },
+      clearTasks: { title: 'Clear Stuck Tasks', desc: 'Clearing cached task states and re-fetching your active exercise queue…' },
+    };
+
+    function openMicroFlow(type) {
+      const flow = flows[type];
+      document.getElementById('mfTitle').textContent = flow.title;
+      document.getElementById('mfDesc').textContent = flow.desc;
+      document.getElementById('mfDone').style.display = 'none';
+      const bar = document.getElementById('mfProgress');
+      bar.style.transition = 'none'; bar.style.width = '0%';
+      document.getElementById('microFlowOverlay').classList.add('active');
+      requestAnimationFrame(() => {
+        bar.style.transition = 'width 1.8s cubic-bezier(.4,0,.2,1)';
+        bar.style.width = '100%';
+      });
+      setTimeout(() => {
+        document.getElementById('mfDone').style.display = 'block';
+      }, 2000);
+    }
+
+    function closeMicroFlow() {
+      document.getElementById('microFlowOverlay').classList.remove('active');
+    }
+
+    // === SIMULATE CONTEXT HINT ON LOAD ===
+    setTimeout(() => {
+      aiSuggestionText.textContent = 'Your last session showed strong improvement in tonal accuracy. Keep practicing tonal pairs for best results.';
+      aiSuggestion.classList.add('visible');
+    }, 1500);
+  </script>
+</body>
+
+</html>
